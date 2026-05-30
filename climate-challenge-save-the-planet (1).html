@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Climate Challenge: Save the Planet!</title>
+  <style>
+    :root {
+      --primary-green: #2E7D32;
+      --light-green: #A5D6A7;
+      --sky-blue: #4FC3F7;
+      --earth-brown: #8D6E63;
+      --cream: #F5FBEF;
+      --accent-yellow: #FFD54F;
+      --card: rgba(255, 255, 255, 0.9);
+      --ink: #1f3422;
+      --muted: #5f7462;
+      --danger: #D32F2F;
+      --shadow: 0 22px 60px rgba(46, 125, 50, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 15%, rgba(79, 195, 247, 0.35), transparent 28%),
+        radial-gradient(circle at 92% 12%, rgba(255, 213, 79, 0.35), transparent 26%),
+        radial-gradient(circle at 50% 110%, rgba(165, 214, 167, 0.62), transparent 36%),
+        var(--cream);
+      overflow-x: hidden;
+    }
+
+    .floating-icons {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .float-icon {
+      position: absolute;
+      opacity: 0.18;
+      animation: drift 9s ease-in-out infinite alternate;
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      filter: drop-shadow(0 8px 20px rgba(46, 125, 50, 0.18));
+    }
+
+    .float-icon:nth-child(1) { top: 8%; left: 6%; animation-delay: 0s; }
+    .float-icon:nth-child(2) { top: 18%; right: 8%; animation-delay: 1.2s; }
+    .float-icon:nth-child(3) { bottom: 12%; left: 9%; animation-delay: 2.2s; }
+    .float-icon:nth-child(4) { bottom: 18%; right: 12%; animation-delay: 3s; }
+    .float-icon:nth-child(5) { top: 55%; left: 45%; animation-delay: 1.8s; }
+
+    @keyframes drift {
+      from { transform: translateY(0) rotate(-3deg); }
+      to { transform: translateY(-22px) rotate(6deg); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 0;
+    }
+
+    .screen { display: none; width: 100%; animation: popIn 0.45s ease both; }
+    .screen.active { display: block; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-card,
+    .game-shell,
+    .end-card {
+      background: var(--card);
+      border: 1px solid rgba(46, 125, 50, 0.13);
+      box-shadow: var(--shadow);
+      border-radius: 34px;
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-card {
+      width: min(940px, 100%);
+      margin: 0 auto;
+      padding: clamp(26px, 5vw, 58px);
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::before,
+    .end-card::before,
+    .quiz-card::before {
+      content: "";
+      position: absolute;
+      inset: -80px auto auto -80px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(165, 214, 167, 0.55);
+      z-index: -1;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(165, 214, 167, 0.42);
+      border: 1px solid rgba(46, 125, 50, 0.14);
+      color: var(--primary-green);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 5rem);
+      line-height: 1.03;
+      letter-spacing: -0.06em;
+      color: var(--primary-green);
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 18px auto 30px;
+      max-width: 650px;
+      font-size: clamp(1rem, 2vw, 1.28rem);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .name-row {
+      width: min(560px, 100%);
+      margin: 0 auto 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      font-weight: 800;
+      color: var(--earth-brown);
+      text-align: left;
+      padding-left: 8px;
+    }
+
+    input {
+      width: 100%;
+      border: 2px solid rgba(46, 125, 50, 0.18);
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.08rem;
+      padding: 17px 18px;
+      border-radius: 20px;
+      outline: none;
+      transition: 0.22s ease;
+      box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.6);
+    }
+
+    input:focus {
+      border-color: var(--sky-blue);
+      box-shadow: 0 0 0 5px rgba(79, 195, 247, 0.18);
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 16px 26px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary-green), #43A047);
+      box-shadow: 0 14px 30px rgba(46, 125, 50, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(46, 125, 50, 0.33); filter: saturate(1.08); }
+    .btn:active { transform: translateY(0); }
+    .btn.large { font-size: 1.25rem; padding: 19px 34px; min-width: min(340px, 100%); }
+    .btn.secondary { background: linear-gradient(135deg, var(--earth-brown), #A1887F); }
+
+    .error-message {
+      min-height: 22px;
+      margin: 10px 0 0;
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .mini-leaderboard,
+    .leaderboard-panel {
+      margin-top: 30px;
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(46, 125, 50, 0.12);
+      border-radius: 24px;
+      padding: 18px;
+      text-align: left;
+    }
+
+    .mini-leaderboard h2,
+    .leaderboard-panel h2 {
+      margin: 0 0 14px;
+      color: var(--primary-green);
+      font-size: 1.2rem;
+    }
+
+    .leader-list { display: grid; gap: 10px; }
+
+    .leader-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      background: rgba(245, 251, 239, 0.9);
+      border: 1px solid rgba(141, 110, 99, 0.12);
+      padding: 11px 12px;
+      border-radius: 16px;
+      animation: slideIn 0.32s ease both;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .rank-pill {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent-yellow);
+      color: #4d3b0b;
+      font-weight: 950;
+    }
+
+    .leader-name { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .leader-score { font-weight: 950; color: var(--primary-green); }
+    .leader-date { grid-column: 2 / -1; color: var(--muted); font-size: 0.82rem; margin-top: -6px; }
+    .empty-state { color: var(--muted); padding: 12px; text-align: center; }
+
+    .game-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      padding: clamp(14px, 3vw, 26px);
+      align-items: stretch;
+    }
+
+    .quiz-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 28px;
+      padding: clamp(18px, 3vw, 30px);
+      border: 1px solid rgba(46, 125, 50, 0.12);
+    }
+
+    .top-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: rgba(245, 251, 239, 0.96);
+      border: 1px solid rgba(46, 125, 50, 0.12);
+      border-radius: 20px;
+      padding: 12px;
+      min-height: 76px;
+      display: grid;
+      align-content: center;
+      gap: 3px;
+    }
+
+    .stat span { color: var(--muted); font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; }
+    .stat strong { color: var(--primary-green); font-size: clamp(1.2rem, 3vw, 1.75rem); line-height: 1; }
+
+    .timer-wrap {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(79, 195, 247, 0.18), rgba(165, 214, 167, 0.22));
+      border: 1px solid rgba(79, 195, 247, 0.22);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .timer-label { color: var(--muted); font-weight: 900; }
+    .timer-value {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--primary-green);
+      font-weight: 1000;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .timer-value.low { color: var(--danger); transform: scale(1.04); }
+
+    .progress-shell {
+      height: 14px;
+      background: rgba(141, 110, 99, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-green), var(--sky-blue), var(--accent-yellow));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .level-tag {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(255, 213, 79, 0.34);
+      color: #6b4e00;
+      border: 1px solid rgba(255, 213, 79, 0.55);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 950;
+      margin-bottom: 14px;
+    }
+
+    .question {
+      font-size: clamp(1.32rem, 3vw, 2.08rem);
+      line-height: 1.22;
+      letter-spacing: -0.03em;
+      margin: 0 0 20px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      border: 2px solid rgba(46, 125, 50, 0.13);
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 800;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      transform: translateX(5px);
+      border-color: var(--sky-blue);
+      box-shadow: 0 12px 24px rgba(79, 195, 247, 0.15);
+    }
+
+    .answer-btn:disabled { cursor: default; opacity: 0.9; }
+
+    .answer-letter {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(165, 214, 167, 0.45);
+      color: var(--primary-green);
+      font-weight: 1000;
+    }
+
+    .answer-btn.correct {
+      border-color: #2E7D32;
+      background: rgba(165, 214, 167, 0.48);
+      box-shadow: 0 12px 28px rgba(46, 125, 50, 0.16);
+    }
+
+    .answer-btn.wrong {
+      border-color: #D32F2F;
+      background: rgba(255, 205, 210, 0.55);
+    }
+
+    .feedback {
+      min-height: 40px;
+      margin-top: 16px;
+      font-weight: 950;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .feedback.good { color: var(--primary-green); }
+    .feedback.bad { color: var(--danger); }
+    .feedback.timeout { color: #a46a00; }
+
+    .leaderboard-panel {
+      margin-top: 0;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      max-height: 100%;
+    }
+
+    .side-note {
+      background: rgba(79, 195, 247, 0.13);
+      border: 1px solid rgba(79, 195, 247, 0.22);
+      border-radius: 22px;
+      padding: 14px;
+      color: #23566a;
+      font-weight: 750;
+      line-height: 1.45;
+    }
+
+    .end-card {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      text-align: center;
+      padding: clamp(24px, 5vw, 54px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .end-icon { font-size: clamp(3rem, 8vw, 5.5rem); margin-bottom: 8px; }
+
+    .result-title {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      color: var(--primary-green);
+      letter-spacing: -0.05em;
+    }
+
+    .result-message {
+      margin: 0 auto 22px;
+      max-width: 680px;
+      color: var(--earth-brown);
+      font-size: 1.22rem;
+      font-weight: 850;
+      line-height: 1.45;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .result-box {
+      background: rgba(245, 251, 239, 0.92);
+      border: 1px solid rgba(46, 125, 50, 0.12);
+      border-radius: 20px;
+      padding: 16px 10px;
+    }
+
+    .result-box span { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
+    .result-box strong { display: block; color: var(--primary-green); font-size: clamp(1.1rem, 2.6vw, 1.7rem); margin-top: 5px; overflow-wrap: anywhere; }
+
+    .confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 15px;
+      border-radius: 4px;
+      top: -20px;
+      pointer-events: none;
+      animation: fall 1.8s ease-in forwards;
+      z-index: 5;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(540deg); opacity: 0.85; }
+    }
+
+    @media (max-width: 900px) {
+      .game-shell { grid-template-columns: 1fr; }
+      .leaderboard-panel { order: 2; }
+    }
+
+    @media (max-width: 640px) {
+      .app { width: min(100% - 18px, 1180px); padding: 12px 0; align-items: flex-start; }
+      .hero-card, .game-shell, .end-card { border-radius: 24px; }
+      .top-stats { grid-template-columns: 1fr; }
+      .timer-wrap { align-items: flex-start; flex-direction: column; }
+      .result-grid { grid-template-columns: 1fr 1fr; }
+      .answer-btn { grid-template-columns: 38px 1fr; padding: 13px; }
+      .answer-letter { width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-icons" aria-hidden="true">
+    <span class="float-icon">🌿</span>
+    <span class="float-icon">🌎</span>
+    <span class="float-icon">♻️</span>
+    <span class="float-icon">🍃</span>
+    <span class="float-icon">☀️</span>
+  </div>
+
+  <main class="app">
+    <section id="startScreen" class="screen active" aria-labelledby="gameTitle">
+      <div class="hero-card">
+        <div class="title-badge">🌍 Sociology Project Quiz</div>
+        <h1 id="gameTitle">Climate Challenge: Save the Planet!</h1>
+        <p class="subtitle">Test your knowledge of climate change, recycling, and society.</p>
+
+        <div class="name-row">
+          <label for="playerName">Enter Your Name</label>
+          <input id="playerName" type="text" maxlength="28" autocomplete="name" placeholder="Example: Ayesha" />
+        </div>
+
+        <button id="startBtn" class="btn large" type="button">🌱 START GAME</button>
+        <p id="nameError" class="error-message" role="alert"></p>
+
+        <div class="mini-leaderboard" aria-live="polite">
+          <h2>🏆 Top Scores</h2>
+          <div id="startLeaderboard" class="leader-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen" aria-labelledby="questionText">
+      <div class="game-shell">
+        <div class="quiz-card">
+          <div class="top-stats" aria-label="Game stats">
+            <div class="stat"><span>Current Score</span><strong id="scoreDisplay">0</strong></div>
+            <div class="stat"><span>Current Level</span><strong id="levelDisplay">1</strong></div>
+            <div class="stat"><span>Question</span><strong id="questionDisplay">1/5</strong></div>
+          </div>
+
+          <div class="timer-wrap">
+            <div>
+              <div class="timer-label">⏱️ Countdown Timer</div>
+              <div class="side-copy">Answer before the clock runs out.</div>
+            </div>
+            <div id="timerDisplay" class="timer-value">30</div>
+          </div>
+
+          <div class="progress-shell" aria-label="Level progress">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+
+          <div id="levelTag" class="level-tag">🌿 Level 1 · Easy</div>
+          <h2 id="questionText" class="question"></h2>
+          <div id="answers" class="answers"></div>
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+        </div>
+
+        <aside class="leaderboard-panel" aria-live="polite">
+          <h2>🏆 Session Leaderboard</h2>
+          <div class="side-note">Scores are sorted from highest to lowest. Player records include name, score, and time played.</div>
+          <div id="gameLeaderboard" class="leader-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="endScreen" class="screen" aria-labelledby="resultTitle">
+      <div class="end-card">
+        <div id="endIcon" class="end-icon">🌍</div>
+        <h2 id="resultTitle" class="result-title">Climate Champion!</h2>
+        <p id="resultMessage" class="result-message"></p>
+
+        <div class="result-grid">
+          <div class="result-box"><span>Player</span><strong id="finalName"></strong></div>
+          <div class="result-box"><span>Final Score</span><strong id="finalScore"></strong></div>
+          <div class="result-box"><span>Percentage</span><strong id="finalPercent"></strong></div>
+          <div class="result-box"><span>Rank</span><strong id="finalRank"></strong></div>
+        </div>
+
+        <button id="playAgainBtn" class="btn large secondary" type="button">♻️ PLAY AGAIN</button>
+
+        <div class="mini-leaderboard" aria-live="polite">
+          <h2>🏆 Top Scores</h2>
+          <div id="endLeaderboard" class="leader-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MAX_SCORE = 300;
+    const STORAGE_KEY = "climateChallengeLeaderboard";
+
+    const levels = [
+      {
+        level: 1,
+        name: "Easy",
+        icon: "🌿",
+        points: 10,
+        penalty: 0,
+        time: 30,
+        questions: [
+          {
+            q: "Which item is easiest to recycle?",
+            options: ["Glass bottle", "Used tissue", "Food waste", "Chip packet"],
+            correct: 0
+          },
+          {
+            q: "Which action creates the least pollution?",
+            options: ["Driving", "Cycling", "Flying", "Motorcycling"],
+            correct: 1
+          },
+          {
+            q: "What does \"Reduce\" mean?",
+            options: ["Buy less and waste less", "Recycle more", "Reuse products", "Throw away less"],
+            correct: 0
+          },
+          {
+            q: "Which gas contributes most to climate change?",
+            options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"],
+            correct: 2
+          },
+          {
+            q: "Which habit helps reduce plastic waste?",
+            options: ["Using paper cups", "Using reusable bottles", "Buying bottled water", "Using straws"],
+            correct: 1
+          }
+        ]
+      },
+      {
+        level: 2,
+        name: "Medium",
+        icon: "♻️",
+        points: 10,
+        penalty: 0,
+        time: 30,
+        questions: [
+          {
+            q: "What is a carbon footprint?",
+            options: ["Waste produced", "Greenhouse gases released", "Land occupied", "Water consumed"],
+            correct: 1
+          },
+          {
+            q: "Which factor most affects recycling rates?",
+            options: ["Bin availability", "Temperature", "Population size", "Building height"],
+            correct: 0
+          },
+          {
+            q: "Why do people often copy eco-friendly habits?",
+            options: ["Social influence", "Climate patterns", "Advertising laws", "Population growth"],
+            correct: 0
+          },
+          {
+            q: "Which is an example of community action?",
+            options: ["Recycling at home", "Walking to school", "Neighborhood clean-up", "Turning off lights"],
+            correct: 2
+          },
+          {
+            q: "Which material can usually be recycled many times?",
+            options: ["Plastic", "Paper", "Glass", "Cardboard"],
+            correct: 2
+          }
+        ]
+      },
+      {
+        level: 3,
+        name: "Hard",
+        icon: "🌎",
+        points: 20,
+        penalty: 5,
+        time: 25,
+        questions: [
+          {
+            q: "What is greenwashing?",
+            options: ["Cleaning parks", "Fake eco-friendly marketing", "Planting trees", "Recycling waste"],
+            correct: 1
+          },
+          {
+            q: "Which group is often most affected by climate disasters?",
+            options: ["Tourists", "Wealthy communities", "Vulnerable communities", "Business owners"],
+            correct: 2
+          },
+          {
+            q: "Why are poorer communities often hit harder by climate disasters?",
+            options: ["More emissions", "Fewer resources", "More vehicles", "More factories"],
+            correct: 1
+          },
+          {
+            q: "Which transport has the highest carbon footprint?",
+            options: ["Bicycle", "Train", "Bus", "Airplane"],
+            correct: 3
+          },
+          {
+            q: "What is environmental justice?",
+            options: ["Equal environmental protection", "More recycling centers", "Cheaper energy", "Less traffic"],
+            correct: 0
+          },
+          {
+            q: "What mainly influences people's environmental habits?",
+            options: ["Social norms", "Weather forecasts", "Road networks", "Building design"],
+            correct: 0
+          },
+          {
+            q: "Climate change affects:",
+            options: ["Everyone equally", "Only poor countries", "Different groups differently", "Cities only"],
+            correct: 2
+          },
+          {
+            q: "Which action reduces waste the most?",
+            options: ["Recycling", "Reusing", "Reducing consumption", "Composting"],
+            correct: 2
+          },
+          {
+            q: "Sustainable consumption means:",
+            options: ["Buying more products", "Meeting needs responsibly", "Recycling everything", "Avoiding technology"],
+            correct: 1
+          },
+          {
+            q: "A neighborhood recycles more because everyone encourages each other. This shows:",
+            options: ["Competition", "Social norms", "Migration", "Urbanization"],
+            correct: 1
+          }
+        ]
+      }
+    ];
+
+    const screens = {
+      start: document.getElementById("startScreen"),
+      game: document.getElementById("gameScreen"),
+      end: document.getElementById("endScreen")
+    };
+
+    const els = {
+      playerName: document.getElementById("playerName"),
+      startBtn: document.getElementById("startBtn"),
+      playAgainBtn: document.getElementById("playAgainBtn"),
+      nameError: document.getElementById("nameError"),
+      scoreDisplay: document.getElementById("scoreDisplay"),
+      levelDisplay: document.getElementById("levelDisplay"),
+      questionDisplay: document.getElementById("questionDisplay"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      progressBar: document.getElementById("progressBar"),
+      levelTag: document.getElementById("levelTag"),
+      questionText: document.getElementById("questionText"),
+      answers: document.getElementById("answers"),
+      feedback: document.getElementById("feedback"),
+      startLeaderboard: document.getElementById("startLeaderboard"),
+      gameLeaderboard: document.getElementById("gameLeaderboard"),
+      endLeaderboard: document.getElementById("endLeaderboard"),
+      finalName: document.getElementById("finalName"),
+      finalScore: document.getElementById("finalScore"),
+      finalPercent: document.getElementById("finalPercent"),
+      finalRank: document.getElementById("finalRank"),
+      resultTitle: document.getElementById("resultTitle"),
+      resultMessage: document.getElementById("resultMessage"),
+      endIcon: document.getElementById("endIcon")
+    };
+
+    let state = {
+      player: "",
+      score: 0,
+      levelIndex: 0,
+      questionIndex: 0,
+      timer: null,
+      timeLeft: 0,
+      locked: false,
+      audioReady: false,
+      audioContext: null
+    };
+
+    function safeGetRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function safeSaveRecords(records) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (error) {
+        console.warn("Leaderboard could not be saved.", error);
+      }
+    }
+
+    function sortedRecords() {
+      return safeGetRecords().sort((a, b) => b.score - a.score || new Date(a.playedAt) - new Date(b.playedAt));
+    }
+
+    function renderLeaderboard(target, limit = 5) {
+      const records = sortedRecords().slice(0, limit);
+      target.innerHTML = "";
+
+      if (!records.length) {
+        target.innerHTML = '<div class="empty-state">No scores yet. Be the first climate challenger!</div>';
+        return;
+      }
+
+      records.forEach((record, index) => {
+        const item = document.createElement("div");
+        item.className = "leader-item";
+        const date = new Date(record.playedAt).toLocaleString([], {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        item.innerHTML = `
+          <div class="rank-pill">${index + 1}</div>
+          <div class="leader-name" title="${escapeHtml(record.name)}">${escapeHtml(record.name)}</div>
+          <div class="leader-score">${record.score}</div>
+          <div class="leader-date">${date}</div>
+        `;
+        target.appendChild(item);
+      });
+    }
+
+    function renderAllLeaderboards() {
+      renderLeaderboard(els.startLeaderboard, 5);
+      renderLeaderboard(els.gameLeaderboard, 8);
+      renderLeaderboard(els.endLeaderboard, 8);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function initAudio() {
+      if (state.audioReady) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      state.audioContext = new AudioContext();
+      state.audioReady = true;
+    }
+
+    function playTone(kind) {
+      if (!state.audioReady || !state.audioContext) return;
+      const ctx = state.audioContext;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      const patterns = {
+        correct: [660, 880],
+        wrong: [220, 160],
+        level: [523, 659, 784]
+      };
+      const notes = patterns[kind] || patterns.correct;
+      let now = ctx.currentTime;
+
+      osc.type = kind === "wrong" ? "triangle" : "sine";
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      gain.gain.setValueAtTime(0.0001, now);
+
+      notes.forEach((note, i) => {
+        const start = now + i * 0.11;
+        osc.frequency.setValueAtTime(note, start);
+        gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.105);
+      });
+
+      osc.start(now);
+      osc.stop(now + notes.length * 0.12 + 0.05);
+    }
+
+    function resetGame() {
+      state.score = 0;
+      state.levelIndex = 0;
+      state.questionIndex = 0;
+      state.locked = false;
+      clearInterval(state.timer);
+      updateStats();
+    }
+
+    function startGame() {
+      const name = els.playerName.value.trim();
+      if (!name) {
+        els.nameError.textContent = "Please enter your name before starting.";
+        els.playerName.focus();
+        return;
+      }
+
+      initAudio();
+      els.nameError.textContent = "";
+      state.player = name;
+      resetGame();
+      showScreen("game");
+      renderQuestion();
+    }
+
+    function updateStats() {
+      const level = levels[state.levelIndex];
+      if (!level) return;
+      els.scoreDisplay.textContent = state.score;
+      els.levelDisplay.textContent = level.level;
+      els.questionDisplay.textContent = `${Math.min(state.questionIndex + 1, level.questions.length)}/${level.questions.length}`;
+      const progress = (state.questionIndex / level.questions.length) * 100;
+      els.progressBar.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+    }
+
+    function renderQuestion() {
+      const level = levels[state.levelIndex];
+      const question = level.questions[state.questionIndex];
+      state.locked = false;
+      state.timeLeft = level.time;
+
+      clearInterval(state.timer);
+      updateStats();
+      els.levelTag.textContent = `${level.icon} Level ${level.level} · ${level.name}`;
+      els.questionText.textContent = question.q;
+      els.answers.innerHTML = "";
+      els.feedback.textContent = "";
+      els.feedback.className = "feedback";
+      els.timerDisplay.classList.remove("low");
+      setTimerText();
+
+      question.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.type = "button";
+        btn.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(option)}</span>`;
+        btn.addEventListener("click", () => answerQuestion(index));
+        els.answers.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      state.timer = setInterval(() => {
+        state.timeLeft -= 1;
+        setTimerText();
+
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timer);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function setTimerText() {
+      els.timerDisplay.textContent = String(Math.max(0, state.timeLeft)).padStart(2, "0");
+      els.timerDisplay.classList.toggle("low", state.timeLeft < 10);
+    }
+
+    function answerQuestion(selectedIndex) {
+      if (state.locked) return;
+      state.locked = true;
+      clearInterval(state.timer);
+
+      const level = levels[state.levelIndex];
+      const question = level.questions[state.questionIndex];
+      const buttons = [...els.answers.querySelectorAll("button")];
+      const isCorrect = selectedIndex === question.correct;
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.correct) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        state.score += level.points;
+        els.feedback.textContent = `✅ Correct! +${level.points} points`;
+        els.feedback.className = "feedback good";
+        playTone("correct");
+      } else {
+        if (level.penalty > 0) {
+          state.score -= level.penalty;
+          els.feedback.textContent = `❌ Not this time. -${level.penalty} points`;
+        } else {
+          els.feedback.textContent = "❌ Not this time. No points lost.";
+        }
+        els.feedback.className = "feedback bad";
+        playTone("wrong");
+      }
+
+      updateStats();
+      setTimeout(goNext, 950);
+    }
+
+    function handleTimeout() {
+      if (state.locked) return;
+      state.locked = true;
+      [...els.answers.querySelectorAll("button")].forEach((button, index) => {
+        button.disabled = true;
+        const level = levels[state.levelIndex];
+        const question = level.questions[state.questionIndex];
+        if (index === question.correct) button.classList.add("correct");
+      });
+      els.feedback.textContent = "⏳ Time's up! Moving to the next question.";
+      els.feedback.className = "feedback timeout";
+      setTimeout(goNext, 850);
+    }
+
+    function goNext() {
+      const level = levels[state.levelIndex];
+      state.questionIndex += 1;
+
+      if (state.questionIndex >= level.questions.length) {
+        els.progressBar.style.width = "100%";
+        playTone("level");
+        state.levelIndex += 1;
+        state.questionIndex = 0;
+
+        if (state.levelIndex >= levels.length) {
+          setTimeout(endGame, 400);
+        } else {
+          setTimeout(renderQuestion, 650);
+        }
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function endGame() {
+      clearInterval(state.timer);
+      const record = {
+        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+        name: state.player,
+        score: state.score,
+        playedAt: new Date().toISOString()
+      };
+
+      const records = safeGetRecords();
+      records.push(record);
+      safeSaveRecords(records);
+      const ranked = sortedRecords();
+      const rank = ranked.findIndex(item => item.id === record.id) + 1;
+      const percent = Math.max(0, Math.round((state.score / MAX_SCORE) * 100));
+
+      const badge = getBadge(state.score);
+      els.endIcon.textContent = badge.icon;
+      els.resultTitle.textContent = badge.title;
+      els.resultMessage.textContent = badge.message;
+      els.finalName.textContent = state.player;
+      els.finalScore.textContent = `${state.score}/${MAX_SCORE}`;
+      els.finalPercent.textContent = `${percent}%`;
+      els.finalRank.textContent = rank > 0 ? `#${rank}` : "—";
+
+      renderAllLeaderboards();
+      showScreen("end");
+      burstConfetti();
+    }
+
+    function getBadge(score) {
+      if (score >= 251 && score <= 300) {
+        return {
+          icon: "🌍",
+          title: "Climate Champion!",
+          message: "The planet called... it wants to thank you personally."
+        };
+      }
+      if (score >= 150 && score <= 250) {
+        return {
+          icon: "♻️",
+          title: "Eco Apprentice!",
+          message: "You're on the right track—just don't put pizza boxes in the recycling bin."
+        };
+      }
+      return {
+        icon: "🗑️",
+        title: "Recycling Rookie!",
+        message: "Reduce. Reuse. Retake the quiz."
+      };
+    }
+
+    function burstConfetti() {
+      const colors = ["#2E7D32", "#A5D6A7", "#4FC3F7", "#8D6E63", "#FFD54F"];
+      for (let i = 0; i < 70; i += 1) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 0.35}s`;
+        piece.style.transform = `rotate(${Math.random() * 180}deg)`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2300);
+      }
+    }
+
+    function playAgain() {
+      clearInterval(state.timer);
+      resetGame();
+      showScreen("start");
+      els.playerName.select();
+      renderAllLeaderboards();
+    }
+
+    els.startBtn.addEventListener("click", startGame);
+    els.playAgainBtn.addEventListener("click", playAgain);
+    els.playerName.addEventListener("keydown", event => {
+      if (event.key === "Enter") startGame();
+    });
+
+    renderAllLeaderboards();
+  </script>
+</body>
+</html>
